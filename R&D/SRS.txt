@@ -1,0 +1,526 @@
+# Introduction  
+
+**Purpose of the Document:** This Software Requirements Specification (SRS) defines the requirements for **CleanRoute AI**, a full-stack smart waste management platform. Its purpose is to specify the system’s functionality, performance, and design constraints in detail so that developers can implement and test the solution directly from this specification. The SRS will serve as a contract between stakeholders (municipal authorities, developers, and end-users) and as a blueprint guiding the entire development process.
+
+**Scope of the Project:** CleanRoute AI is a web-based system designed for urban municipalities to manage municipal solid waste more efficiently. It encompasses real-time waste bin monitoring, citizen issue reporting, data-driven analytics, and optimized collection routing. The system targets city administrators (waste management officials), citizens, and collection operators. It is intended to replace or augment traditional fixed-schedule waste collection with a dynamic, data-driven approach. This document covers functional and nonfunctional requirements, system architecture, and project workflow for the complete implementation of CleanRoute AI. Features beyond the minimum viable product (MVP), such as advanced predictive analytics or mobile apps, are also outlined for future phases.
+
+**Definitions, Acronyms, and Abbreviations:**  
+- **CleanRoute AI:** Project name for the intelligent waste management system.  
+- **Smart Bin:** A waste container equipped (virtually or physically) with sensors that measure fill level or status.  
+- **Fill Level:** The current amount of waste in a bin, typically as a percentage of capacity.  
+- **IoT (Internet of Things):** Network of devices (e.g., sensors) connected to send data to a central system.  
+- **Route Optimization:** Algorithmic computation of the most efficient path for waste collection vehicles.  
+- **API:** Application Programming Interface; endpoints through which front-end and other clients access back-end services.  
+- **UAT:** User Acceptance Testing, the phase where stakeholders validate the system meets requirements.  
+- **IEEE 29148/830:** Referenced standards for software requirements specification.
+
+**References (if applicable):** This SRS follows IEEE/ISO/IEC 29148 (2018) standards for requirements specifications. Relevant sources include:  
+- IEEE Std 29148-2018 on requirements engineering, providing structure for this document.  
+- Academic and industry literature on smart waste management systems and IoT (e.g. Tadavi *et al.*, 2025【8†L75-L84】【8†L85-L89】; Sensoneo solutions【10†L416-L424】; Frontier Waste blog overview【27†L152-L160】【27†L171-L174】).  
+- Open-source routing engine references (OSRM【31†L151-L159】, Google OR-Tools【29†L415-L420】).
+
+**Overview of the Document:** The remainder of this document is organized into structured sections: “Overall Description” provides the context, problem analysis, and project objectives; “Market & Existing Solutions Analysis” surveys current technologies and gaps; “Proposed Solution” outlines CleanRoute AI’s approach and novel features; “System Architecture & Technical Design” describes the system’s modules, data flow, database, APIs, and security; “Functional Requirements” detail the specific features and user workflows; “Non-Functional Requirements” cover performance, security, and other quality attributes; “Technology Stack & Implementation Strategy” recommends the software stack, DevOps, and development plan; “Feature Prioritization” categorizes features by importance; “Project Workflow” illustrates user journeys and module interactions; “Risk Analysis & Mitigation” identifies potential project risks and countermeasures; and “Expected Deliverables” lists the final outputs (software components, documentation, deployment artifacts). This structure ensures a comprehensive, IEEE-compliant specification for CleanRoute AI.
+
+---
+
+# Overall Description  
+
+## Problem Background  
+Rapid urbanization and population growth have led to unprecedented municipal waste volumes. For example, lifestyles today generate far more waste per capita than a decade ago, and it is projected that two-thirds of the global population will live in cities by 2050【10†L401-L407】. Traditional waste collection methods – fixed routes and schedules with manual oversight – were designed for much lower volumes and less dynamic waste generation. As Frontier Waste notes, “a typical American now produces nearly 4.5 pounds of trash daily,” overwhelming outdated systems【27†L110-L119】. In many cities, authorities lack real-time data on bin fill-levels or illegal dumping sites, resulting in overflowing bins, missed collections, and inefficient routing. Sensoneo reports that “overflowing bins, missed collections, and inefficient routes increase costs and environmental impact”【10†L409-L412】. The absence of data-driven decision-making means collection vehicles often travel to partially filled bins while urgent spots are neglected. Moreover, citizen engagement is minimal: residents have no easy way to report local waste problems, so issues can persist for weeks or months (as seen in case studies, e.g. a reported sewer leak took a week to fix when citizens alerted officials【15†L293-L301】). In summary, existing waste systems suffer from low visibility, rigid logistics, and poor citizen feedback loops, leading to higher fuel use, labor costs, pollution, and citizen dissatisfaction.
+
+## Problem Statement  
+Current municipal waste management systems lack real-time monitoring and citizen reporting mechanisms. This causes inefficient, schedule-based collections, waste overflows, increased costs, environmental pollution, and reduced public trust.
+
+## Detailed Problem Description  
+Cities’ waste infrastructures and procedures have not kept pace with modern needs. Key issues include:  
+- **Fixed Scheduling vs. Actual Demand:** Waste trucks follow static routes regardless of bin fullness, wasting trips to empty partially filled bins. This inefficiency leads to excess fuel consumption and labor costs, and still allows critical areas to overflow. Frontier Waste highlights that “without data on bin fullness, route efficiency, or waste composition, operators cannot optimize their processes”【27†L138-L144】.  
+- **Lack of Real-Time Data:** Most systems lack IoT sensors or live updates. Fill-level sensors could alert crews before overflow, but legacy bins are unmonitored. Sensoneo notes cities “lack accurate data on waste volumes and sources,” hindering planning【10†L409-L412】.  
+- **Citizens as Passive Stakeholders:** There is no unified platform for residents to report overflowing bins, illegal dumping, or contamination. Earth5R’s experience in India shows that introducing citizen reporting can drastically cut complaint response time by ~35%【15†L310-L318】. Current systems ignore this resource, leaving authorities blind to hyperlocal issues.  
+- **Environmental and Regulatory Pressure:** Overflow and inefficiency contribute to pollution (litter on streets, higher emissions from extra trips). Many municipalities face regulatory demands for sustainability reporting and zero-waste initiatives, which require accurate data and proactive management.  
+- **Stakeholders Affected:** This problem impacts several groups. *Municipal waste authorities* contend with rising costs and citizen complaints. *Waste collection workers* face inefficient schedules and sometimes dangerous handling of overflow. *Citizens* suffer from untidy neighborhoods and lack transparency. *Environmental agencies* struggle with policy compliance without data. All are hampered by outdated, paper-based methods or siloed software tools.
+
+These challenges underscore the need for a modern solution that integrates sensor data, analytics, and public input.
+
+## Objectives and Goals  
+CleanRoute AI aims to transform waste management into a **proactive, data-driven, and citizen-inclusive process**. The primary objectives are:  
+- **Implement Real-Time Monitoring:** Equip (or simulate) all waste bins with fill-level sensors to collect live data. Enable the system to identify priority pickup needs dynamically【8†L75-L84】.  
+- **Facilitate Citizen Reporting:** Provide a user-friendly web interface for residents to report any waste-related issues (overflow, illegal dumping, damage) with geotagging and optional photos. Ensure each report is logged and visible to authorities.  
+- **Optimize Collection Routes:** Use intelligent route planning algorithms (e.g. Google OR-Tools【29†L415-L420】 or OSRM【31†L151-L159】) to compute the most efficient vehicle paths based on current data. This replaces fixed routes with adaptive schedules that minimize travel distance, time, and fuel consumption【8†L81-L89】【27†L171-L174】.  
+- **Provide Data Analytics:** Build an administrative dashboard that aggregates real-time and historical data. Deliver actionable insights (e.g. fill trends, frequent hotspots, performance metrics). This empowers managers to adjust capacities, schedules, and policies.  
+- **Ensure Scalability and Resilience:** Architect the system so it can scale to large cities, handle high data volumes, and remain reliable. Incorporate security and privacy best practices to protect user data.
+
+Meeting these goals will result in cleaner streets, cost savings, and higher citizen satisfaction. The platform is designed to evolve over multiple iterations (from MVP to advanced phases) with advanced AI and predictive features added later【8†L86-L89】【27†L171-L174】.
+
+## Stakeholders and User Classes  
+- **Municipal Administrators (Admins):** Users who manage and monitor waste operations. They use the dashboard to view bin data, pending reports, and route recommendations. They can update system settings and oversee analytics.  
+- **Citizens (Residents):** General public users who register to report waste problems. They can submit reports (with location and images), view report status, and receive notifications of resolution. Their participation provides the system with ground-level intelligence.  
+- **Collection Operators (Drivers):** Waste truck drivers or coordinators. They receive optimized route plans for collection rounds. In advanced phases, they may use a mobile interface to track progress and report exceptions.  
+- **Maintenance Staff:** Technicians responsible for installing or checking bin sensors and hardware. They may use a specialized view to run diagnostics on sensor connectivity (optional future role).  
+- **Regulatory Bodies / NGOs (Indirect):** Stakeholders who may use aggregated data or reports (e.g. for environmental reporting). They are not direct users of the system but benefit from its outputs.  
+
+Each user class will have defined permissions (e.g., only admins can delete reports or adjust routing rules). The system will ensure separation of roles and access control accordingly.
+
+## Assumptions and Constraints  
+- **Assumptions:** It is assumed that most users have access to the Internet (via mobile or desktop), as the system is web-based. Bins are assumed to be equipped with (or simulated to have) fill-level sensors that report data. We also assume municipal willingness to invest in technology and a basic IT infrastructure (servers or cloud services) to host the system.  
+- **Constraints:** Budget and deployment constraints mean we will initially simulate sensor data if real sensors are unavailable. Data privacy regulations (e.g. GDPR) will apply to user data. The system must be able to function in low-bandwidth conditions (graceful degradation). Hardware constraints include sensor battery life (if real IoT is later integrated). The timeline constraint demands an MVP focus; advanced features (e.g. machine learning forecasting, integration with IoT networks) will be deferred to later phases.  
+
+These assumptions and constraints are taken into account in the design and requirement priorities.
+
+---
+
+# Market & Existing Solutions Analysis  
+
+## Existing Works and Current Solutions  
+Several commercial and research solutions address parts of the smart waste management problem. Notable industry examples include Sensoneo, Bigbelly, Ecube Labs, and others. For instance, Sensoneo offers a **Waste Management System (WMS)** that uses smart sensors to track fill levels in real-time and provides route optimization tools【10†L416-L424】. Its system includes features like fullness alerts and analytics dashboards, enabling municipalities to “plan and optimize collection routes, capacities, and infrastructure”【10†L416-L424】. Bigbelly sells solar-powered compacting bins with IoT connectivity. Frontier Waste’s review highlights that modern systems use fill-level sensors and vehicle GPS tracking to gather data for analytics and routing【27†L152-L160】. Research prototypes (e.g. Tadavi *et al.*, 2025) simulate smart bins with ultrasonic sensors that send data to a central server, applying route optimization to minimize distance and fuel【8†L79-L86】.  
+
+There are also generic smart city platforms (e.g. IBM Maximo, CityIQ) that include waste modules. Open-source projects and tools exist for route optimization – for example, Google’s OR-Tools has been used successfully for capacitated vehicle routing【29†L415-L420】. OpenStreetMap-based routing engines like OSRM are also available【31†L151-L159】. However, most existing solutions are either part of proprietary commercial stacks (often costly) or research prototypes without full usability. 
+
+## Features Offered by Existing Systems  
+Common features in these systems include:  
+- **Fill-Level Sensors:** IoT sensors (ultrasonic, weight-based, or radar) embedded in bins to measure how full they are【8†L79-L86】【10†L416-L424】.  
+- **Real-Time Monitoring Dashboards:** Web interfaces showing live status of all bins on a city map.  
+- **Route Optimization:** Algorithms that compute efficient waste collection paths to minimize travel time and fuel. For example, AWS’s open-source “wastecollector-planner” integrates Amazon Location Service and Google OR-Tools for dynamic routing【29†L415-L420】.  
+- **Fullness Alerts:** Automatic notifications to operators when a bin is above a threshold.  
+- **Data Analytics:** Reporting tools for trends in fill levels, identification of hotspots, and performance metrics (e.g., average fill before collection)【10†L416-L424】【27†L156-L164】.  
+- **Mobile/Driver Apps:** Turn-by-turn navigation apps for truck drivers, and sometimes apps for citizens.  
+- **Recycling/Sorting Assistance:** Some systems even attempt automated sorting (advanced robotics) or provide guidance on waste segregation【27†L178-L184】.  
+
+Commercial solutions focus on efficiency and environmental benefits: Sensoneo emphasizes reduced costs and CO₂, Bigbelly emphasizes zero overflow, etc. The Frontier Waste article notes these systems “make garbage collection more efficient and less costly” while reducing environmental impact【27†L85-L94】.
+
+## Limitations and Gaps in Current Solutions  
+Despite these advancements, current solutions still have gaps:  
+- **Limited Citizen Engagement:** Most platforms focus on sensors and operations; few integrate a citizen reporting function. The Frontier article lists “mobile apps for staff and customers”【27†L160-L167】, but these often serve drivers/officials rather than residents. There is a research gap in combining IoT with public participatory reporting. (By contrast, civic-tech apps like Earth5R allow citizens to report urban issues【15†L281-L290】, but these are standalone and not integrated with waste collection logistics.)  
+- **Cost and Deployment Barriers:** Specialized sensor hardware can be expensive to deploy city-wide. Solutions like Sensoneo require purchasing sensors and infrastructure, which may be prohibitive for smaller municipalities.  
+- **Siloed Data:** Many systems are vendor-locked, with proprietary data formats. Interoperability between sensors, routing software, and administrative systems is often poor.  
+- **Scalability Challenges:** As waste networks grow, systems must handle large data volumes. Open-source tools (OSRM) can be scaled, but integrating many bins and vehicles in real time is non-trivial.  
+- **Offline or Partial Data:** If sensors fail or lose connectivity, the system may revert to schedules. A gap exists in robust handling of incomplete data.  
+- **Focus on Efficiency, Not Transparency:** Existing platforms often optimize costs, but provide limited transparency to citizens. There is an opportunity to increase public trust by making operations more visible to residents (e.g. via web portals).
+
+## Technical and Practical Challenges  
+- **Connectivity:** Urban environments can have connectivity dead zones. IoT sensors (especially in underground bins) may have difficulty transmitting data. Solutions often use LoRaWAN or cellular networks to mitigate this【8†L79-L86】, but infrastructure must be set up.  
+- **Algorithm Complexity:** The Vehicle Routing Problem (VRP) is NP-hard【29†L405-L414】. While open-source solvers exist, computing optimal routes for hundreds of bins and trucks in real time demands significant processing or heuristics.  
+- **Data Integration:** Combining heterogeneous data sources (sensor feeds, user reports, GIS data) into a cohesive system requires careful design.  
+- **User Adoption:** Workers and citizens may be resistant to new tech. Training and user-friendly design are needed.  
+- **Regulatory Compliance:** Waste data often intersects with privacy (e.g. citizen location data) and environmental laws. The system must comply with local regulations.
+
+## Identified Opportunities for Innovation  
+Given these gaps, CleanRoute AI can differentiate itself by:  
+- **Full Citizen Integration:** Embedding a reporting portal where residents become active participants, complementing sensor data. Studies show empowering citizens to report issues (even beyond waste) “support city management” and build trust【21†L538-L541】.  
+- **Use of Open-Source Tools:** Leveraging free technologies (OSRM, OR-Tools) to minimize costs. For example, AWS showed an OR-Tools–based solution【29†L415-L420】.  
+- **Modular, Scalable Architecture:** Designing a flexible system that can start small (with simulated sensors) and later plug in real IoT or additional features without rewrite.  
+- **Gamification and Community Engagement:** (Future work) Incentivizing reports via rewards or community dashboards to sustain user involvement.  
+- **Data-Driven Policy Support:** Providing data exports for compliance, and analytics for strategic planning (bin repositioning, capacity planning).
+
+In summary, the market has proven the value of IoT and optimization in waste management【27†L152-L160】, but few offer a truly integrated, community-focused platform. CleanRoute AI’s innovation lies in combining **real-time data, predictive routing, and citizen science** into one system.
+
+---
+
+# Proposed Solution  
+
+## Core Concept and Value Proposition  
+**CleanRoute AI** is envisioned as a unified digital platform that makes urban waste collection *smart and adaptive*. At its core, it collects live data from waste bins (either via IoT sensors or simulated inputs), processes this data along with citizen reports, and then drives decision-making for waste collection. The value proposition is clear: by knowing exactly which bins need servicing and by engaging citizens to report issues, municipalities can **shift from wasteful, schedule-based operations to lean, demand-driven management**. This reduces costs (fewer unnecessary trips), cuts emissions (optimized routes), and improves service (no more surprise overflows). The system creates transparency: residents can see that their reports lead to action, and administrators gain visibility into the entire process.
+
+## How the Solution Addresses Current Limitations  
+- **Overcoming Fixed Schedules:** Instead of ignoring bin status, CleanRoute AI continuously monitors fill levels. An optimization engine then computes routes dynamically, as demonstrated in prior research【8†L79-L86】. This replaces the “old fixed schedule” problem highlighted by Frontier Waste【27†L171-L174】.  
+- **Citizen Empowerment:** We integrate a reporting interface so that community members become active nodes in the system. A waste spill or illegal dumping reported by a user immediately appears on the admin dashboard, triggering alerts. This fills the gap where most commercial systems have “no way for citizens to easily report issues,” thus improving responsiveness.  
+- **Cost-Effective Use of Technology:** By initially simulating sensors or using low-cost devices, CleanRoute AI avoids the high entry cost of specialized hardware. As more data becomes available, the same platform seamlessly incorporates it.  
+- **Data Silo Integration:** CleanRoute AI is built on open standards (JSON/REST, web map APIs) so that its modules (frontend, backend, database, routing service) communicate flexibly. This avoids vendor lock-in and allows future integration with third-party systems.  
+
+## Key Differentiators and Innovative Features  
+- **End-to-End Smart Workflow:** Unlike point solutions, CleanRoute AI covers the entire cycle: monitoring, reporting, planning, execution, and analytics.  
+- **Citizen-Centric Design:** The solution treats citizens not just as “users” but as co-managers. By enabling geo-tagged reporting with images, it creates a crowd-sourced sensing network【15†L281-L290】.  
+- **Open-Source Routing:** The route planner uses proven open-source tools (e.g. Google OR-Tools【29†L415-L420】 or OSRM【31†L151-L159】). This ensures high performance without licensing costs.  
+- **Scalable Cloud Architecture:** The system can be deployed on common cloud platforms, using microservices. This makes scaling to large cities feasible, and allows advanced features (e.g. machine learning predictions) to be added later.  
+- **Transparency and Accountability:** Every step is logged. Citizens can track their report’s status. Managers can export logs for audits.  
+
+These innovations make CleanRoute AI more adaptable and participatory than most existing systems.
+
+## Social Impact and Expected Outcomes  
+In the short term, CleanRoute AI will deliver **cleaner public spaces** and more efficient services. Overflowing bins will be addressed promptly, improving public health and satisfaction. Planners will have actionable data to right-size collection frequencies and bin placements (leading to “rightsizing of collection frequencies” as Sensoneo claims【10†L416-L424】). In the medium term, the city should see **cost savings** from reduced fuel and labor, as in the Lahore, Pakistan pilot (32% route efficiency gain, 29% fuel reduction【8†L174-L182】). Long-term impacts include better environmental outcomes (lower CO₂, less litter) and stronger community engagement. By making waste data visible and involving citizens in reporting, CleanRoute AI also promotes civic trust and participation. This aligns with smart-city goals of sustainability and responsiveness: stakeholders can point to measurable metrics (e.g. % reduction in unreported overflows, or turnaround time after a report) as indicators of success. Ultimately, CleanRoute AI contributes to **safer, cleaner, and more sustainable urban environments** by leveraging technology and community action together.
+
+---
+
+# System Architecture & Technical Design  
+
+## High-Level System Architecture  
+CleanRoute AI follows a **three-tier architecture**: frontend, backend, and database, with integration to mapping and optional IoT layers. At a high level, the system consists of:  
+- A **Web Frontend** (React.js) running in the user’s browser, providing the UI for citizens and admins. It communicates with the backend via RESTful APIs and renders an interactive map (using Leaflet and OpenStreetMap) for displaying bins and routes.  
+- An **Application Server** (Node.js/Express) that exposes API endpoints. It handles authentication (JWT-based), business logic, and data processing. It ingests sensor data (simulated or real) and citizen reports, and invokes route optimization algorithms.  
+- A **Database** (MongoDB) to store all persistent data (users, bins, reports, route plans, logs).  
+- **Route Optimization Engine:** A module (could be a separate microservice or library) that computes efficient routes. It may use an external service (e.g. OSRM or a solver like OR-Tools) to calculate routes given bin locations and constraints.  
+- **Notification System:** (Optional) Backend component to send email/SMS/Push notifications for alerts (e.g. bin overflow alert, report status updates).  
+- **External Integrations:** For future development, the architecture allows plugging in IoT APIs (for real sensor streams) or GPS tracking of trucks.  
+
+Data flows as follows: IoT or simulation data (bin fill-levels) is written to the backend, which stores it in the database. The frontend fetches bin statuses and updates map views. Citizens submit report forms to the backend, which logs them. When an admin triggers route planning, the backend queries current demands (bins + reports) and sends this to the optimization engine. The resulting routes are stored and sent back to the frontend for visualization.
+
+This architecture is illustrated conceptually below (see the text description if images are unavailable):
+
+```
++------------+        +--------------------+        +-------------+      +----------------+
+|            |  REST  |                    |  Route |             |      |                |
+| Frontend   |  API   |  Application       |Planner/| Database    |      | External       |
+| (React/    |<------>|  Server (Node/     |Solver) | (MongoDB)   |      | Services/Maps  |
+| Leaflet)   |        |  Express)          |------->|             |<---->| (OSM/OSRM/Or  |
+|            |        |                    |<-------|             |      | Google Maps)   |
++------------+        +--------------------+        +-------------+      +----------------+
+        |                     ^  ^                             ^
+        |   Auth, CRUD, etc.  |  |  Fill-level data ingestion   |
+        v                     |  |  and report submission        |
+  Citizens & Admins           |  |                              |
+  interact via web,           |  |  Notifications triggers       |
+  maps, forms, dashboards     |  |                              |
+                              |  +-----------------------------+
+                              +-------------------------------->
+                              User authentication & role checks 
+```
+
+## Module Breakdown  
+
+1. **User Authentication Module:**  
+   - *Responsibilities:* Handles user registration, login, and role management (Citizen vs. Admin). Implements JWT-based authentication for stateless security.  
+   - *Details:* Uses Express middleware to secure routes; only authenticated users can submit reports or view protected endpoints. Admin routes require admin role token. Passwords are stored hashed (e.g. bcrypt) in the database.
+
+2. **Citizen Reporting Module:**  
+   - *Responsibilities:* Provides APIs and frontend forms for citizens to create waste reports. Each report includes description, category (overflow, dump, etc.), GPS location, timestamp, and optionally one or more photos.  
+   - *Details:* Upon submission, the report is stored in the database with status "Submitted". The admin dashboard can update status (e.g. "In Progress", "Resolved"). The module also allows citizens to view their report status (optional).
+
+3. **Bin Status Management Module:**  
+   - *Responsibilities:* Maintains current status of all monitored bins. Initially uses simulated data (e.g. random or scripted fill-level increases) to mimic real sensors. In future, this can consume real IoT feeds (e.g. HTTP/MQTT from sensors).  
+   - *Details:* Bins are stored with attributes: ID, location (lat/long), capacity, current fill-level. A scheduled process (or real-time handler) updates fill-levels. When a bin crosses a threshold, the system flags it as needing service (used in route planning).
+
+4. **Admin Dashboard Module:**  
+   - *Responsibilities:* Serves the web UI for administrators. Shows summary analytics (e.g. counts of full bins, open reports) and lists of reports. Provides map view of bin statuses and current routes.  
+   - *Details:* Fetches data via APIs (e.g. /api/bins, /api/reports). Displays charts (e.g. weekly waste trends) using a chart library. Allows admin to trigger route planning and to mark reports as addressed.
+
+5. **Route Optimization Module:**  
+   - *Responsibilities:* Computes efficient collection routes for waste trucks. Takes into account bin priorities and constraints (e.g. truck capacity).  
+   - *Details:* Could be implemented via a library or service. For example, the backend may call Google OR-Tools (Python/C++) through an API to solve a Capacitated Vehicle Routing Problem【29†L415-L420】. Alternatively, one could use OSRM to get a distance matrix and then solve TSP variants. The result is a set of ordered waypoints (and an approximate ETA) for each truck. These routes are saved in the database and returned to the frontend for rendering.
+
+6. **Notification Module:**  
+   - *Responsibilities:* Sends alerts and updates to users. For example, notifies admins when a high-priority bin or report is logged, or notifies citizens when their report status changes.  
+   - *Details:* Integrates with email or SMS APIs. Initially optional; could use library like nodemailer for emails. Triggers are defined in the backend logic (e.g. on new report submission).
+
+7. **Data Access Module (Database Interface):**  
+   - *Responsibilities:* Interfaces with MongoDB for all CRUD operations.  
+   - *Details:* Uses Mongoose (or similar ODM) schemas for collections: *Users*, *Bins*, *Reports*, *Routes*, *Notifications*. Ensures data integrity (e.g. a report’s userId references a valid user). Indexes can be created on geo-coordinates for spatial queries.
+
+8. **Integration Module (External APIs):**  
+   - *Responsibilities:* Connects to map and IoT services.  
+   - *Details:* E.g. uses Leaflet to fetch map tiles (OpenStreetMap). If using a service like Google Maps or AWS Location, this module would contain the API keys and wrappers. Also, can connect to ORS (OpenRouteService) or OSRM for routing if needed.
+
+Each module has well-defined APIs or interfaces. For instance, the Reporting Module defines endpoints like `POST /api/reports`, `GET /api/reports/:id`. The Bin Management module has endpoints like `GET /api/bins`, `POST /api/bins/updateFillLevel`. The Route module might expose `POST /api/route/plan`.
+
+## Data Flow Description  
+- **Sensor/Simulation to Server:** IoT sensors (or a simulator job) periodically send bin fill-level data to the backend API. Alternatively, a scheduled backend task could update bin statuses (in MVP).  
+- **Report Submission:** When a citizen submits a report via the frontend form, the data (text, location, photo) is sent as JSON (multipart) to the backend, which stores it and logs an event.  
+- **Data Aggregation:** The backend continuously aggregates data in the database. The Admin dashboard requests this aggregated data via APIs (e.g. `/api/bins?status=full`).  
+- **Route Planning:** When triggered, the backend gathers input data: all “full” bins and pending reports (which may add virtual locations to service). It then calls the routing module, which returns optimized routes. These routes are saved (or cached) as polylines or coordinate lists.  
+- **Frontend Display:** The routes and bin markers are drawn on the map. As bins are serviced, their status resets in the DB (handled by the driver app or admin action).  
+- **Notification Trigger:** The server sends notifications at key events (e.g. a bin crosses 90% full, a new report is filed, etc.), either real-time (websocket or push) or by email/SMS.
+
+## Database Design Overview  
+The database is document-based (MongoDB) for flexibility. Key collections:  
+- **Users:** `{ userId, name, email, hashedPassword, role (Citizen/Admin/Driver), metadata }`.  
+- **Bins:** `{ binId, location: {lat, lng}, capacity, currentFillLevel, lastUpdated, status (Normal/Alert) }`.  
+- **Reports:** `{ reportId, userId, location, category, description, images[], timestamp, status (Submitted/In Progress/Resolved) }`.  
+- **Routes:** `{ routeId, vehicleId, date, waypoints: [ {lat, lng, binId or reportId} ], totalDistance, estimatedTime }`.  
+- **Notifications:** `{ notificationId, userId, type, message, timestamp, readFlag }`.  
+
+Relationships: Each Report references a User (one-to-many). Routes reference Bins and potentially Reports (as stops). The schema is kept simple to avoid complex joins, leveraging MongoDB’s JSON documents. Geospatial indexing is enabled on Bins and Reports to quickly query by location.
+
+## API Structure and Integration Requirements  
+All communications use RESTful JSON APIs over HTTPS. Key endpoints include:  
+- **Auth:** `POST /api/auth/register`, `POST /api/auth/login` – returns JWT token.  
+- **Users:** `GET/PUT /api/users/:id` (admin only for all users; users can edit their own profile).  
+- **Bins:** `GET /api/bins` (list bins, filter by status), `GET /api/bins/:id`, `PUT /api/bins/:id` (to update fill level/status by system).  
+- **Reports:** `POST /api/reports` (citizen submits), `GET /api/reports` (admin views all), `PUT /api/reports/:id` (admin updates status), `GET /api/reports/:userId` (citizen views their own).  
+- **Routes:** `POST /api/routes/plan` (admin triggers computation), `GET /api/routes` (list planned routes), `GET /api/routes/:id` (detail).  
+- **Analytics:** `GET /api/analytics/summary` (returns key metrics: total reports, average fill level, etc.).  
+- **Notifications:** `GET /api/notifications`, `PUT /api/notifications/:id` (mark read).  
+
+Integration points:  
+- **Mapping/Geocoding:** We may call an external map/geocoding API (like OpenStreetMap’s Nominatim or Google Geocoding) to convert addresses to coordinates if needed for user convenience.  
+- **Routing Engine:** As a service call (e.g. internal AWS Lambda or external OSRM HTTP API).  
+- **Email/SMS Service:** Integrate an SMTP server or SMS gateway for alerts.
+
+All API inputs must be validated (types, required fields) and sanitized to prevent injection attacks. The APIs will follow OpenAPI standards for documentation.
+
+## Security Architecture and Data Protection Strategy  
+- **Authentication & Authorization:** As mentioned, JWT tokens will secure API endpoints. Sensitive endpoints (e.g. deleting a report) are role-restricted (admin only). JWTs include minimal info (userId, role) and are signed with a server-held key.  
+- **Encryption:** All data in transit is encrypted via HTTPS/TLS. If deployed to a cloud or production, TLS certificates (Let’s Encrypt or managed service) will be used. For data at rest, MongoDB’s encryption-at-rest features (if available) or filesystem encryption should be enabled, especially for images and user data.  
+- **Input Validation & Sanitization:** The backend will rigorously validate all inputs. E.g., photo uploads will check MIME types, text fields limited in length, coordinates range-checked. This mitigates injection and XSS risks.  
+- **Session Security:** JWTs will have expiration times (e.g. 1 hour) and support refresh tokens.  
+- **Data Privacy:** Only essential user data is stored. Any personal info (like location or email) is used strictly for system functionality (e.g. sending updates). The system will comply with local privacy laws (e.g. GDPR) by allowing data deletion requests.  
+- **Network Security:** The architecture can be deployed in a virtual private cloud with proper firewall rules. Unnecessary ports will be closed. Rate limiting on APIs prevents denial-of-service.  
+- **Audit Logging:** All critical actions (user logins, data updates, route plans) are logged with timestamps for accountability.
+
+In summary, security is enforced at multiple levels: secure coding practices, encrypted communication, and strict access control. This ensures that sensitive waste management data and citizen reports remain protected, while still enabling transparency where appropriate.
+
+---
+
+# Functional Requirements  
+
+The following are the **detailed functional requirements** for CleanRoute AI. They describe exactly what the system must do. Each requirement is identified with a unique number for traceability. (Use cases and user stories follow these where appropriate.)
+
+## Detailed Feature List  
+1. **User Registration and Login:** The system SHALL allow users (citizens and admins) to register with a valid email and password, and to log in. (Users provide name, email, password; on login they receive a JWT token.)  
+2. **Role-Based Access Control:** The system SHALL enforce two user roles: *Citizen* and *Administrator*. Certain APIs (e.g. viewing all reports, planning routes) are only accessible by admins.  
+3. **Bin Data Management:** The system SHALL maintain a list of waste bins, each with location, capacity, and current fill level. It SHALL provide an interface for simulating or inputting fill-level updates (e.g. via an admin UI or automated script).  
+4. **Real-Time Monitoring:** The system SHALL display an interactive map showing all bins, color-coded by fill status (e.g. green for <80%, red for >=100%). Map updates SHALL occur in real time or via periodic refresh (e.g. every minute).  
+5. **Citizen Reporting Interface:** The system SHALL allow an authenticated citizen to submit a waste report, including: description text, category (overflow, dump site, damage, etc.), GPS location (obtained automatically or by tapping map), timestamp, and optional photos. Each report is stored in the database.  
+6. **Report Tracking:** The system SHALL assign a unique ID to each report. Administrators SHALL be able to view the full list of reports, search/filter by status or area, and update each report’s status (Submitted → In Progress → Resolved). Citizens SHALL be able to query the status of their own reports.  
+7. **Notification Trigger:** The system SHALL send a notification (e.g. email or in-app alert) to administrators when a new report is submitted or a bin crosses a critical fill-level threshold. Similarly, the system SHALL notify a citizen when their report status changes to “Resolved.”  
+8. **Route Planning:** The system SHALL provide a function (e.g. “Plan Routes” button) that, when activated by an admin, retrieves all bins with fill-level above a set threshold *or* bins flagged by reports, and computes optimized collection routes. It SHALL consider at least the following constraints: vehicle capacity, starting/ending depot location, and road network.  
+9. **Route Visualization:** The system SHALL display the planned routes on the map, with an ordered list of stops. Each route is labeled for a specific truck. Routes and directions can be exported (e.g. printed or downloaded).  
+10. **Data Analytics Dashboard:** The system SHALL present summary statistics on the admin dashboard, such as total reports by category, average fill-level by district, number of bins serviced per day, and trends over time.  
+11. **Search and Filtering:** The system SHALL allow users to search or filter bins and reports (e.g. show only “overflow” reports, or bins in a certain neighborhood).  
+12. **Mobile Responsiveness:** The frontend UI SHALL be responsive and usable on tablets or phones, particularly for the reporting form and map view. (In advanced stages, a dedicated mobile app or offline mode could be added.)  
+13. **User Settings:** The system SHALL allow users to update their profile (name, password) and to opt out of notifications.  
+14. **Localization:** (Stretch goal) The UI text SHALL be prepared for multi-language support, with at least English implemented initially.
+
+These features cover all primary functionality. Additional features will be added in later phases (see Feature Prioritization).
+
+## User Workflows  
+
+### Citizen Workflow (Example)  
+1. **Login/Register:** A citizen opens the web app, registers a new account or logs in.  
+2. **View Map:** The citizen sees a map with local bins; if they choose, they can click a bin to see its last-reported fill level.  
+3. **Submit Report:** The citizen clicks “Report Issue”, fills in the form (selects type *“Overflowing Bin”*, enters description, uploads a photo, and submits).  
+4. **Confirmation:** The system confirms submission and provides a report ID. The map may mark a report location with an icon.  
+5. **Track Report:** Later, the citizen logs in and visits “My Reports” to see status (e.g. “In Progress”). When an admin resolves it, the status updates to “Resolved” and the citizen receives an email notification.  
+
+### Administrator Workflow (Example)  
+1. **Login:** The admin logs into the dashboard.  
+2. **Review Overview:** They see key metrics (e.g. number of full bins, open reports). The map shows current bin statuses and icons for new reports.  
+3. **Investigate Reports:** They click “View Reports” to see a list of citizen reports. For each, they can open the details and mark it as “Verified” or “Resolved” as they dispatch a crew.  
+4. **Monitor Bins:** They notice several bins are near full (red on map).  
+5. **Plan Routes:** The admin clicks “Plan Routes”. The system selects all bins above 90% full plus any new report locations. The route module computes 3 routes for the fleet.  
+6. **Review Routes:** The new routes appear on the map (color-coded). The admin can adjust or re-run if needed. They then export directions for drivers.  
+7. **Feedback Loop:** The next day, after crews return, the admin updates bin statuses (or the system simulates resets). The dashboard metrics update accordingly.  
+
+These workflows demonstrate how different users interact. Each step corresponds to one or more system functions (detailed in Functional Requirements).
+
+## Use Cases and User Stories  
+
+- **Use Case UC1: Submit Waste Report.** Actors: Citizen. Precondition: Citizen is logged in. Trigger: Citizen observes waste issue. Steps: (1) Access “New Report” form, (2) enter description, attach image, confirm location on map, (3) submit. Postcondition: Report stored with status “Submitted”.  
+- **Use Case UC2: Generate Optimized Routes.** Actors: Administrator. Precondition: Bin data is up-to-date. Trigger: Admin initiates route planning. Steps: (1) System collects bins over threshold and pending reports, (2) calls routing engine, (3) receives route plans, (4) displays routes on map. Postcondition: Route list and visualization updated.  
+
+- **User Story (Citizen):** “As a citizen, I want to report an overflowing bin by clicking on a map location and taking a photo, so that the city can clean it up quickly.”  
+- **User Story (Admin):** “As a waste management official, I want to view all recent citizen reports on my dashboard, so I can verify and dispatch crews promptly.”  
+- **User Story (Admin):** “As a driver supervisor, I want the system to automatically schedule trucks based on real-time bin data, so that we minimize fuel costs and avoid overflows.”  
+
+These use cases and stories ensure all main functions are covered from the user perspective.
+
+## Input/Output Specifications  
+
+- **Report Submission (`POST /api/reports`):** Input JSON: `{ userId, category, description, latitude, longitude }` plus multipart file for photos. Output: `{ reportId, status:"Submitted", timestamp }`.  
+- **Route Planning (`POST /api/routes/plan`):** Input: None (uses current DB state). Output JSON: `{ routes: [ {routeId, stops:[{lat,lng,label}], totalDistance, estimatedTime}, ... ] }`.  
+- **User Login (`POST /api/auth/login`):** Input: `{ email, password }`. Output: `{ token, userId, role }`.  
+
+(Complete API specs are documented in the developer manual; these examples illustrate the format.)
+
+## Edge Cases and Exception Handling  
+
+- If a report is submitted without a valid location, the system SHALL return an error message prompting for location.  
+- If the routing engine fails or returns no solution (e.g. due to disconnected road graph), the system SHALL catch the error and notify the admin with fallback: a simple heuristic route (visit all selected bins in any order).  
+- If two users attempt to update the same report simultaneously, the system SHALL handle it via optimistic locking or last-write-wins with a warning.  
+- If a bin’s fill-level exceeds 100% (overflow), it is treated as needing immediate service (status escalated).  
+- If unauthorized API access is attempted (invalid/missing token), the system SHALL return a 401 Unauthorized response.  
+- The system shall gracefully handle missing data (e.g. if a bin sensor fails to report, it uses the last known value or a default).
+
+Each requirement above must be verifiable by test (unit or functional). For example, tests will verify that submitting a report actually creates a DB entry, or that route planning yields expected stops given a known bin distribution.
+
+---
+
+# Non-Functional Requirements  
+
+## Performance Requirements  
+- **Response Time:** API calls (e.g. retrieving bin list) should respond within 200ms under normal load (<100 simultaneous users). Complex operations like route planning may take longer; the system should aim to complete these in under 10 seconds for a mid-size city (100–200 bins) and notify the user during processing.  
+- **Throughput:** The system should support at least 1000 waste-report submissions per hour without degradation.  
+- **Map Rendering:** The frontend must render the map and up to 100 bin markers in under 1 second on a typical modern browser.
+
+## Scalability Considerations  
+- **Horizontal Scaling:** The stateless backend can be replicated behind a load balancer to handle increased traffic (e.g. more concurrent admins). MongoDB will be deployed with sharding or replication to allow data growth.  
+- **Data Volume:** The design must accommodate thousands of bins and millions of history records. Archival strategies (e.g. purging old analytics) will be used as needed.  
+- **Routing Computation:** For large fleets, the routing engine will use efficient heuristics (Google OR-Tools can solve up to several hundred points quickly【29†L415-L420】). If data grows, the engine can be split by region or scheduled offline.
+
+## Security Requirements  
+- **Authentication & Authorization:** Must use industry-standard encryption and authentication protocols. Roles are strictly enforced.  
+- **Data Protection:** Personal data (user info) must be stored encrypted or hashed as appropriate. All communications use TLS.  
+- **Penetration Resistance:** The system shall be protected against common web vulnerabilities (OWASP Top 10). Regular security testing (e.g. static analysis, vulnerability scans) will be part of QA.  
+- **Audit Trail:** All access to sensitive data and configuration changes must be logged with user and timestamp for auditing purposes.
+
+## Usability Requirements  
+- **User Interface:** The UI must be intuitive: forms with clear labels, map interactions (zoom/pan). Interface text will be in plain language. Error messages shall be user-friendly.  
+- **Accessibility:** The web UI should meet basic accessibility standards (e.g. appropriate contrasts, keyboard-navigable controls).  
+- **Documentation:** Provide a user guide for admins and a quick-start guide for citizens. The system itself will have tooltips or help text for complex features.  
+
+## Reliability and Availability  
+- **Uptime:** The target is 99% availability (excluding planned maintenance).  
+- **Fault Tolerance:** The system will handle component failures gracefully. For example, if the routing service is down, users can still view bin data and file reports.  
+- **Backup and Recovery:** Daily backups of the database will be performed. In case of failure, recovery procedures will restore the database from the latest backup.  
+- **Logging and Monitoring:** The system will include logging of errors and performance metrics (using a tool like Prometheus or ELK stack). Alerts will be set for downtime or failures.
+
+## Compliance and Legal Considerations  
+- **Data Privacy:** The design will comply with data protection laws (e.g., GDPR or local equivalents). User consent for location/photos will be managed.  
+- **Environmental Regulations:** The system may need to generate reports or exports to comply with municipal waste regulations (e.g. reporting total waste collected by area).  
+- **Accessibility Laws:** UI design will consider accessibility guidelines (e.g. WCAG) to meet any local requirements for public sector websites.  
+- **Licensing:** All third-party libraries and data (e.g. map tiles) used in the system must have appropriate licenses (OSM is open license, Leaflet is BSD).
+
+---
+
+# Technology Stack & Implementation Strategy  
+
+## Recommended Stack  
+- **Frontend:** React.js for a responsive web UI. We will use Tailwind CSS (or Bootstrap) for styling. Leaflet (JS library) will render interactive maps with OpenStreetMap tiles.  
+- **Backend:** Node.js with Express framework. This allows fast API development in JavaScript, matching the front-end language.  
+- **Database:** MongoDB (NoSQL) for flexibility, or optionally PostgreSQL with PostGIS for geospatial queries if relational data is preferred.  
+- **Routing:** Use an open-source routing engine. Options include: Google OR-Tools (via a Python service)【29†L415-L420】 or self-hosted OSRM【31†L151-L159】. Initially, OR-Tools with Google APIs may be easiest to implement.  
+- **Infrastructure:** Deploy on a cloud platform like AWS or Azure. Use Docker containers for each component (frontend, backend, database). Orchestration with Kubernetes (or simpler, Heroku/Railway for MVP).  
+- **Authentication:** JSON Web Tokens (JWT) for session management.  
+- **Storage:** Images (report photos) will be stored either on the server disk (with backups) or in a cloud object store (e.g. AWS S3) for scalability.  
+- **Maps:** Leaflet + OSM means no dependency on paid maps. OSM’s free usage is sufficient for MVP; for high-volume or offline, consider Mapbox with a token.
+
+## Justification for Chosen Technologies  
+- **React/Node:** A JavaScript stack (the “MEAN”/“MERN” stack) allows sharing code/skillsets between client and server. React is widely used and has strong community support. Node/Express is lightweight and has many libraries (Mongoose for Mongo).  
+- **Leaflet/OSM:** Leaflet is a lightweight open-source mapping library (42 KB)【25†L1-L9】 that supports easy integration of custom markers and routes. OpenStreetMap is free and open-data, avoiding Google Maps costs.  
+- **MongoDB:** Its document model matches the JSON-based APIs and allows easy storage of variable report data (multiple images, etc.). Geospatial indexes support location queries.  
+- **OR-Tools/OSRM:** Both are proven for routing. OR-Tools (Google) is highly optimized for VRP【29†L415-L420】. OSRM is open-source and highly performant for real road networks【31†L151-L159】. Using these avoids “reinventing” complex algorithms.
+
+## DevOps Strategy  
+- **Version Control:** Use Git (GitHub) from day one. Write clear commits and maintain branches (dev, main).  
+- **Continuous Integration (CI):** Configure GitHub Actions to run tests on each push. For example, run Jest tests (backend) and linting.  
+- **Continuous Delivery (CD):** Automate deployment. For example, on merging to main branch, build Docker images and deploy to a cloud service (Heroku, AWS ECS, or DigitalOcean App Platform).  
+- **Infrastructure as Code:** Use CloudFormation/Terraform scripts if on AWS/Azure to define resources (as shown in the AWS example【29†L373-L382】).  
+- **Monitoring:** Integrate a monitoring stack (e.g. Prometheus + Grafana) or a cloud provider’s tools to track uptime, API response times, and resource usage. Alerts can be set for failure thresholds.  
+- **Logging:** Centralize application logs (e.g. ELK stack or cloud logging) to help debug issues post-deployment.
+
+## Phased Development Plan  
+- **Phase 1 – MVP:** Build core features (authentication, bin simulation, basic reports, admin dashboard, simple route planning). This takes approximately 4–6 weeks.  
+- **Phase 2 – Intermediate:** Add real-time updates (e.g. WebSockets), improved routing (consider dynamic re-routing), simple analytics charts, and notifications. (~3–4 weeks)  
+- **Phase 3 – Advanced:** Integrate actual IoT sensors (or detailed simulation), predictive analytics (ML model to forecast waste generation), vehicle tracking, and full reporting modules. (~4–6 weeks)  
+- **Phase 4 – Polish/Deployment:** UX improvements, performance tuning, security audit, documentation, and UAT. (~2–3 weeks)
+
+Each phase ends with a demonstrable deliverable (code + presentation). Agile iterations (sprints) of 1-2 weeks will structure the work, with reviews and adjustments after each.
+
+## Testing Strategy  
+- **Unit Testing:** Write unit tests for backend logic (e.g. Express route handlers, utility functions) using Jest/Mocha. Test front-end components with Jest/React Testing Library. Aim for ~80% coverage on critical modules (authentication, routing).  
+- **Integration Testing:** Test API endpoints with a test database (e.g. using Supertest). Ensure workflows (login → submit report → generate route) function end-to-end.  
+- **System Testing:** Deploy on a staging server and perform manual testing of the entire system. Check map interactions, form submissions, and background tasks (simulated sensor updates).  
+- **User Acceptance Testing (UAT):** Have actual stakeholders (or peers acting as citizen and admin) use the system to find any usability issues. Gather feedback on UI and workflows.  
+- **Performance Testing:** Especially test the routing engine with large inputs. For example, simulate 200 bins and check that route planning completes within target time.  
+- **Security Testing:** Use tools (like OWASP ZAP) to scan for vulnerabilities (SQL/NoSQL injection, XSS, CSRF). Penetration tests on authentication flows.
+
+Testing will be continuous (CI runs) and documented (test plans/results).
+
+---
+
+# Feature Prioritization  
+
+To guide development, features are prioritized into **Core (Must-Have)**, **Secondary (Should-Have)**, and **Advanced/Future (Could-Have)** categories:
+
+- **Core (Must-Have, MVP):**  
+  - User login and role-based access (citizen vs. admin)  
+  - Citizen report submission (text, location, photo)【8†L81-L89】  
+  - Basic bin monitoring (simulated fill-levels) and map display  
+  - Admin dashboard to view bins and reports  
+  - Simple route planning (single route covering all urgent bins)  
+  - CRUD APIs for users, reports, bins  
+  - Notifications for new reports or critical bins  
+
+- **Secondary (Should-Have):**  
+  - Real-time updates (AJAX/WebSockets) of bin status and reports  
+  - Multi-route optimization (assign multiple trucks) with capacity constraints【29†L405-L414】  
+  - Analytics charts (e.g. bar graphs of reports by type, heatmap of waste density)  
+  - Mobile-responsive design or simple mobile web version  
+  - Authentication enhancements (password reset, CAPTCHA)  
+  - Localization (multi-language support framework)  
+
+- **Advanced/Future (Could-Have):**  
+  - Integration with real IoT sensors (MQTT or HTTP feeds)【8†L79-L86】  
+  - Vehicle GPS tracking and live route updates  
+  - Machine Learning for predictive bin filling and dynamic scheduling【8†L86-L89】  
+  - Gamification (user points/rewards for reporting)  
+  - Public API for open data (allowing others to use waste data)  
+  - Automated waste sorting assistance (for an integrated recycling solution)  
+
+This prioritization ensures that essential functionality is delivered first (enough for a working demo), while advanced enhancements are planned for subsequent project phases.
+
+---
+
+# Project Workflow  
+
+## End-to-End User Journey  
+
+1. **Preparation:** The system is initialized with a set of bins and baseline fill levels (via a data seed script).  
+2. **Monitoring:** The operations day begins. The admin dashboard shows bin fill statuses. An alert appears for any bin exceeding 90% capacity.  
+3. **Citizen Engagement:** A resident sees an overflowing dumpster in the app map or physically and submits a report with a photo.  
+4. **Incident Handling:** The admin receives an alert of the new report. On the dashboard’s “Reports” section, they verify it.  
+5. **Route Planning:** The admin triggers route planning. The system selects the full bins plus the reported location and computes routes.  
+6. **Dispatch:** Drivers (or admin) retrieve the route plan (printed or via app) and collect waste following the optimized path.  
+7. **Resolution:** After collection, the driver or admin marks those bins as emptied (setting fill-level to 0 or resetting status). The report status is updated to “Resolved.”  
+8. **Feedback:** The citizen checks the app and sees their report marked resolved; the admin checks analytics to confirm all high-priority bins were serviced.  
+
+Throughout this journey, the system integrates each module: the bin-management module flagged bins, the reporting module logged the citizen’s input, the routing module computed paths, and the database updated statuses. Each step reduces inefficiency: the citizen’s action closed the gap of the overlooked bin, and the routing step saved travel distance as described by [8†L79-L86] and [27†L171-L174].
+
+## Internal System Workflow  
+
+- **Module Interaction:** When route planning is triggered, the API calls the Routing Engine module with data from the Bin and Report collections. The engine queries Maps (e.g. OSRM) for travel distances, then runs an optimization algorithm. Results return to the server, which updates the Route collection and notifies the frontend.  
+- **Data Flow Example:** (1) IoT update → API endpoint → Bin collection updated. (2) Citizen report → API → Report collection → Triggers notification to admin. (3) Admin clicks “Plan Routes” → Backend queries DB → Calls Routing Engine → Backend stores output → Frontend fetches new Route info.  
+- **Problem-Solving Workflow:** The system directly addresses the stated problem by ensuring **every bin that needs service is identified and serviced**. Reports fill in blind spots (illegal dumps, special cases). By logging status changes, the system creates an auditable trail – for example, a bin’s “fullness” leads to a planned route that leads to cleanup, which updates status to “clean,” thus closing the loop on that problem.
+
+Thus, the architecture and workflow collectively solve the inefficiencies described: they ensure data-driven collections and responsive issue resolution. Each module plays a role in turning raw data (sensor readings, reports) into action (optimized routes, completed pickups).
+
+---
+
+# Risk Analysis & Mitigation  
+
+## Technical Risks  
+- **Routing Solver Complexity:** The routing problem may become too slow for large inputs. *Mitigation:* Start with well-known libraries (OR-Tools【29†L415-L420】) and limit scope in MVP (e.g. plan routes for one district at a time). Caching route results and incremental planning (only re-optimize when necessary) will help.  
+- **Sensor Data Unreliability:** If real IoT sensors (future phase) fail or give noisy data. *Mitigation:* In MVP, we use simulated data. When adding real sensors, include redundancy (multiple sensors per bin) and fallback logic (use last good value).  
+- **System Integration Bugs:** Combining many modules (map API, database, auth) can cause issues. *Mitigation:* Develop each module with unit tests and mock external services during testing. Use containerization so dev/test environments match production.  
+- **Performance Bottlenecks:** E.g. mapping library may lag with too many markers. *Mitigation:* Use clustering of map markers for large datasets, lazy loading. Use MongoDB geospatial queries efficiently.  
+- **Security Flaws:** New web systems are targets. *Mitigation:* Follow OWASP guidelines, use secure defaults. Conduct security audits, use HTTPS everywhere, validate inputs.
+
+## Operational Risks  
+- **User Adoption:** Staff or public may not use the system properly. *Mitigation:* Provide training for admins, create simple guides. Keep the UI intuitive. For citizens, make the report flow as simple as possible (one-click report).  
+- **Scope Creep:** The project can expand quickly with all envisioned features. *Mitigation:* Stick to the phased plan. Freeze MVP scope. New ideas go into backlog for later phases. Regularly review requirements with stakeholders.  
+- **Infrastructure Failures:** Server downtime or data loss. *Mitigation:* Use cloud hosting with automatic failover (e.g. AWS EC2 + RDS with multi-AZ). Schedule regular backups and test restore procedures.  
+- **Data Privacy Incidents:** Mishandling citizen data could cause legal issues. *Mitigation:* Enforce strict access controls, anonymize any publicly exposed data, and comply with laws. Provide clear privacy policy.
+
+## Market Risks  
+- **Funding/Support:** Municipal budgets or support may be limited. *Mitigation:* Use open-source tools to reduce costs. Demonstrate quick wins (MVP) to build buy-in.  
+- **Competition:** Other vendors or in-house solutions may emerge. *Mitigation:* Emphasize our unique combination of citizen engagement and open standards. Highlight cost-effectiveness of our tech stack.  
+- **Regulatory Changes:** New laws might impose additional requirements (e.g. electronic reporting). *Mitigation:* Design the system to be adaptable (e.g. add required fields easily) and keep the team aware of upcoming regulations.
+
+By identifying these risks early, we can plan contingencies (e.g. simpler routing, data backups) to ensure project resilience and success.
+
+---
+
+# Expected Deliverables  
+
+The following are the tangible outputs of the CleanRoute AI project:
+
+- **Software Components:**  
+  - **Frontend Code:** The React application (HTML/CSS/JS) implementing the citizen portal and admin dashboard, with map visualizations.  
+  - **Backend Code:** The Node.js/Express server with all APIs, business logic, and integration code.  
+  - **Database:** The MongoDB instance with defined schemas for Users, Bins, Reports, Routes, Notifications, and pre-populated seed data for testing.  
+  - **Optimization Engine:** The route planning module (e.g. OR-Tools scripts or OSRM setup) packaged as a service or library.  
+
+- **Documentation:**  
+  - **Software Requirements Specification (this document):** Detailed description of requirements and design.  
+  - **API Specification:** A document (or embedded Swagger/OpenAPI spec) listing all endpoints, parameters, and response formats.  
+  - **Technical Architecture:** An architectural diagram and descriptions of modules and their interactions.  
+  - **User Manual:** Guides for admin users (how to operate the dashboard, plan routes) and for citizens (how to submit reports).  
+  - **Developer Guide:** Setup instructions for the development environment, code structure overview, and deployment steps.  
+
+- **Deployment Artifacts:**  
+  - **Executable Builds:** Docker images or compiled code for frontend and backend, ready to deploy.  
+  - **Infrastructure Scripts:** Docker Compose or Kubernetes manifests, and any Terraform/CloudFormation scripts used to create cloud resources (VPC, servers, database, load balancer).  
+  - **CI/CD Pipelines:** Configuration files (e.g. GitHub Actions YAML) that automate building, testing, and deploying the system.  
+
+All software will be version-controlled (e.g. on GitHub) and licensed appropriately. By the end of the project, the deliverables will enable a technical team to set up CleanRoute AI in a production-like environment and begin formal testing and usage, with only coding tests and optimizations remaining.
+
+---
+
+**Sources:** Authoritative standards (IEEE/ISO 29148) and current industry/academic references were used to inform this specification. Key references include smart waste management research【8†L75-L84】【27†L152-L160】 and vendor solutions【10†L416-L424】【29†L415-L420】, ensuring the requirements align with best practices and real-world needs.

@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: cleanroute-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: ROUTE_ENGINE_URL
+        sync: false
+      - key: OSRM_URL
+        value: http://router.project-osrm.org
+      - key: UPLOAD_DIR
+        value: /opt/render/project/src/server/uploads
+      - key: MAX_FILE_SIZE
+        value: "5242880"
+
+  - type: web
+    name: cleanroute-route-engine
+    runtime: python
+    plan: free
+    rootDir: route-engine
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: OSRM_URL
+        value: http://router.project-osrm.org

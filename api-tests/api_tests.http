@@ -1,0 +1,45 @@
+# CleanRoute AI - API Test Suite
+# 💡 INSTRUCTIONS: Click the green "Play" button (▶) in the gutter next to a request to run it!
+
+@baseUrl = http://localhost:5005
+
+### 1. Check API Health
+GET {{baseUrl}}/
+Accept: application/json
+
+###
+
+### 2. Register a new Admin
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "System Admin",
+  "email": "admin@cleanroute.ai",
+  "password": "adminpassword123",
+  "role": "admin"
+}
+
+###
+
+### 3. Register a new Citizen
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "John Citizen",
+  "email": "citizen@cleanroute.ai",
+  "password": "citizenpassword123",
+  "role": "citizen"
+}
+
+###
+
+### 4. Login as Admin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@cleanroute.ai",
+  "password": "adminpassword123"
+}
